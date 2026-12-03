@@ -1,0 +1,12 @@
+logging:
+  level:
+    root: ERROR
+    org:
+      springframework: ERROR
+      hibernate: ERROR
+spring:
+  main:
+    banner-mode: "off"
+  redis:
+    host: localhost
+    port: 6379

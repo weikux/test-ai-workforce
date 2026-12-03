@@ -1,13 +1,42 @@
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.pnpm-store/
+
+# Java / Gradle
+*.class
+*.jar
+*.war
+*.ear
+backend/.gradle/
+backend/build/
+backend/out/
+.gradle/
+
+# Environment
+.env
+.env.local
+
+# IDE / local agent tooling
+.idea/
+.vscode/
+*.swp
+.agents/
+.cursor/
+.pi/
+.zcode/
+
 # OS
 .DS_Store
 Thumbs.db
 
-# IDE
-.idea/
-.vscode/
-*.swp
+# Logs
+*.log
+.log/
 
-# Nested / local agent
+# Nested git worktrees
 .worktree/
-.agents/
-.cursor/
+
+# Local tooling
+.serena/

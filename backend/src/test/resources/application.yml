@@ -1,0 +1,37 @@
+spring:
+  redis:
+    host: localhost
+    port: 6379
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+      use-new-id-generator-mappings: false
+  datasource:
+    url: jdbc:h2:mem:TEST;DB_CLOSE_DELAY=-1;MODE=Oracle;DB_CLOSE_ON_EXIT=FALSE;DATABASE_TO_UPPER=false;
+    username: root
+    password:
+    driver-class-name: org.h2.Driver
+    platform: h2
+  h2:
+    console:
+      enabled: true
+  boot:
+    h2:
+      databaseName: fake_h2
+  liquibase:
+    enabled: true
+    # 注意：此处配置测试执行的master-test.xml
+    change-log: classpath:master-test.xml
+    # 记录版本日志表
+    database-change-log-table: odb.databasechangelog
+    # 记录版本改变lock表
+    database-change-log-lock-table: odb.databasechangeloglock
+
+logging:
+  level:
+    org:
+      hibernate:
+        type: error
+
+

@@ -1,0 +1,16 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: fake-h2-demo
+  cloud:
+    config:
+      enabled: false
+      discovery:
+        enabled: false
+logging:
+  level:
+    root: ERROR
+    org:
+      springframework: ERROR
+      hibernate: ERROR
