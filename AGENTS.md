@@ -1,10 +1,35 @@
-## 公共规范
+## Demo 仓库架构说明
 
-### 异常处理
+## 目录职责
 
-- 禁止吞掉异常（空异常捕获块）；非预期异常必须记录完整堆栈
-- 兜底异常处理仅在全局异常处理器中，业务代码只捕获可预期的具体异常类型
+- `backend/`：Java / Spring Boot 后端，按 `controller`、`usecase`、`infrastructure` 和配置模块组织。
+- `frontend/`：Vite、React 19、TypeScript 和 Tailwind 4 前端，按现有 FSD 目录约定组织。
+- `openspec/specs/`：全局 Living Spec，记录已经归档并生效的规格。
+- `openspec/changes/`：每个 Change 的增量材料，包含 `proposal.md`、Delta Spec、`design.md`、`tasks.md` 和验证报告。
 
+## 运行和验证
+
+```bash
+cd backend
+./gradlew test
+./gradlew bootRun
+
+cd ../frontend
+pnpm install
+pnpm build
+```
+
+## 分支基线
+
+- `main` 始终保持与生产一致，是 Demo 仓的生产基线。
+- 开发分支按 `feat/<描述>` 或 `fix/<描述>` 命名。
+- 工作分支先合入 `release/vx.y.0` 进行集成和三环境验证。
+- UAT 通过后将 `release/vx.y.0` 合入 `main` 并创建版本 tag。
+- dev、sit、uat 使用 release 分支生成的同一制品，只切换环境变量。
+
+<!-- 旧的公共规范将在后续规则拆分时移除。 -->
+
+<!--
 ### 配置管理
 
 - 敏感配置禁止明文硬编码，必须通过环境变量注入
@@ -48,3 +73,4 @@
 ### 指令文件
 
 - Agent 指令只维护在各级 `AGENTS.md`。不要新增或恢复根目录 `CLAUDE.md` 与 `.claude/rules`
+-->
