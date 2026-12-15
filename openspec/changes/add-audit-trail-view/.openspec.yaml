@@ -1,0 +1,9 @@
+schema: spec-driven
+created: "2026-12-15"
+skip_specs: false
+x-feature-id: append-only-audit
+x-card-id: 15e5acd57ee64bb7824bacfd2b422110
+x-change-type: FEATURE
+x-delivery-mode: NORMAL
+x-depends-on:
+  - add-audit-trail
