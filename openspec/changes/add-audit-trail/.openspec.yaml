@@ -1,0 +1,22 @@
+schema: spec-driven
+created: "2026-12-15"
+skip_specs: false
+x-feature-id: append-only-audit
+x-card-id: 15e5acd57ee64bb7824bacfd2b422110
+x-change-type: FEATURE
+x-delivery-mode: NORMAL
+x-depends-on: []
+x-conflict-group: append-only-audit
+x-allowed-paths:
+  - openspec/changes/add-audit-trail
+  - backend/src/main/java/com/tw/auction/audit/record
+  - backend/src/main/java/com/tw/auction/audit/write
+  - backend/src/main/resources/db/migration/V2026_12_16_01__create_audit_record.sql
+  - backend/src/test/java/com/tw/auction/audit/record
+  - backend/src/test/java/com/tw/auction/audit/write
+  - backend/src/functional-test/java/com/tw/auction/audit/AuditFunctionalTestBase.java
+  - backend/src/functional-test/java/com/tw/auction/audit/testsupport
+  - backend/src/functional-test/java/com/tw/auction/audit/write
+  - backend/src/test/resources/application-mysql.yml
+  - backend/build.gradle
+  - .github/workflows/promote-artifact.yml

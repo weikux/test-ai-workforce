@@ -1,0 +1,18 @@
+schema: spec-driven
+created: "2026-12-15"
+skip_specs: false
+x-feature-id: append-only-audit
+x-card-id: 15e5acd57ee64bb7824bacfd2b422110
+x-change-type: FEATURE
+x-delivery-mode: NORMAL
+x-depends-on:
+  - add-audit-trail-view
+x-conflict-group: append-only-audit
+x-allowed-paths:
+  - openspec/changes/enforce-audit-immutability
+  - backend/src/main/java/com/tw/auction/audit/guard
+  - backend/src/test/java/com/tw/auction/audit/guard
+  - backend/src/functional-test/java/com/tw/auction/audit/guard
+  - backend/src/main/resources/application.yml
+  - README.md
+  - frontend/e2e/audit-immutability.spec.ts
