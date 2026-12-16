@@ -27,7 +27,7 @@ class MeAndLogoutFunctionalTest extends FunctionalTestBase {
         Response response = getWithSession(ME_PATH, token);
 
         assertEquals(200, response.statusCode());
-        assertEquals(new HashSet<>(Arrays.asList("id", "email", "displayName")),
+        assertEquals(new HashSet<>(Arrays.asList("id", "email", "displayName", "role")),
                 response.jsonPath().getMap("$").keySet());
         assertEquals(account.getId(), response.jsonPath().getString("id"));
         assertEquals("acc@x.com", response.jsonPath().getString("email"));

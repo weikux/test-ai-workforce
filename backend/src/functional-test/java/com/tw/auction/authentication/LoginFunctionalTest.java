@@ -30,7 +30,7 @@ class LoginFunctionalTest extends FunctionalTestBase {
 
     private static final String INVALID_PARAMETER = "invalid_parameter";
 
-    private static final String WRONG_PASSWORD_MESSAGE = "邮箱或密码错误";
+    private static final String WRONG_PASSWORD_MESSAGE = "Email hoặc mật khẩu không đúng";
 
     @Test
     void test_returnsAccountInBody_whenLoginSucceeds() {
@@ -39,7 +39,7 @@ class LoginFunctionalTest extends FunctionalTestBase {
         Response response = login(EMAIL, PASSWORD, false);
 
         assertEquals(200, response.statusCode());
-        assertEquals(new HashSet<>(Arrays.asList("id", "email", "displayName")),
+        assertEquals(new HashSet<>(Arrays.asList("id", "email", "displayName", "role")),
                 response.jsonPath().getMap("$").keySet());
         assertEquals(account.getId(), response.jsonPath().getString("id"));
         assertEquals(EMAIL, response.jsonPath().getString("email"));
@@ -68,6 +68,7 @@ class LoginFunctionalTest extends FunctionalTestBase {
         assertTrue(cookie.contains("Path=/"), cookie);
         assertTrue(cookie.contains("Max-Age=2592000"), cookie);
         assertTrue(cookie.contains("HttpOnly"), cookie);
+        assertTrue(cookie.contains("Secure"), cookie);
         assertTrue(cookie.contains("SameSite=Strict"), cookie);
         assertFalse(cookie.contains("Domain="), cookie);
     }
@@ -83,6 +84,7 @@ class LoginFunctionalTest extends FunctionalTestBase {
         assertTrue(cookie.startsWith(SESSION_COOKIE_NAME + "="), cookie);
         assertTrue(cookie.contains("Path=/"), cookie);
         assertTrue(cookie.contains("HttpOnly"), cookie);
+        assertTrue(cookie.contains("Secure"), cookie);
         assertTrue(cookie.contains("SameSite=Strict"), cookie);
         assertFalse(cookie.contains("Max-Age"), cookie);
         assertFalse(cookie.contains("Expires"), cookie);

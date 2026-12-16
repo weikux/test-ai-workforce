@@ -56,7 +56,7 @@ class LoginServiceTest {
 
     @Test
     void test_verifiesDummyHashExactlyOnce_whenEmailDoesNotExist() {
-        when(userAccountRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+        when(userAccountRepository.lockByEmail(EMAIL)).thenReturn(Optional.empty());
 
         assertThrows(InvalidCredentialsException.class, () -> loginService.login(EMAIL, PASSWORD, false));
 
@@ -66,7 +66,7 @@ class LoginServiceTest {
     @Test
     void test_opensSession_whenEmailAndPasswordAreCorrect() {
         UserAccount account = enabledAccount();
-        when(userAccountRepository.findByEmail("acc@b.com")).thenReturn(Optional.of(account));
+        when(userAccountRepository.lockByEmail("acc@b.com")).thenReturn(Optional.of(account));
         when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
         when(sessionService.start(account.getId(), true)).thenReturn(
                 new SessionService.IssuedSession("token", sessionOf(account)));
@@ -80,7 +80,7 @@ class LoginServiceTest {
     @Test
     void test_opensNoSession_whenPasswordIsWrong() {
         UserAccount account = enabledAccount();
-        when(userAccountRepository.findByEmail(EMAIL)).thenReturn(Optional.of(account));
+        when(userAccountRepository.lockByEmail(EMAIL)).thenReturn(Optional.of(account));
         when(passwordEncoder.matches("Wrong1234", PASSWORD_HASH)).thenReturn(false);
 
         assertThrows(InvalidCredentialsException.class, () -> loginService.login(EMAIL, "Wrong1234", false));
@@ -92,7 +92,7 @@ class LoginServiceTest {
     void test_opensNoSession_whenAccountIsDisabled() {
         UserAccount account = enabledAccount();
         account.disable();
-        when(userAccountRepository.findByEmail(EMAIL)).thenReturn(Optional.of(account));
+        when(userAccountRepository.lockByEmail(EMAIL)).thenReturn(Optional.of(account));
         when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
 
         assertThrows(InvalidCredentialsException.class, () -> loginService.login(EMAIL, PASSWORD, false));
@@ -103,7 +103,7 @@ class LoginServiceTest {
     @Test
     void test_verifiesNoDummyHash_whenAccountExists() {
         UserAccount account = enabledAccount();
-        when(userAccountRepository.findByEmail(EMAIL)).thenReturn(Optional.of(account));
+        when(userAccountRepository.lockByEmail(EMAIL)).thenReturn(Optional.of(account));
         when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
         when(sessionService.start(account.getId(), false)).thenReturn(
                 new SessionService.IssuedSession("token", sessionOf(account)));

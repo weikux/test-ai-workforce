@@ -1,6 +1,6 @@
 import { rm } from "node:fs/promises";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { adminAccount, profileDir } from "./environment";
+import { adminAccount, profileDir, browserChannel, baseURL } from "./environment";
 import {
   expectLoggedInHome,
   expectLoginPage,
@@ -45,7 +45,12 @@ function readPageStorage(page: Page): Promise<PageReadableStorage> {
  */
 async function openPersistentBrowser(profile: string, options: { fresh: boolean }) {
   if (options.fresh) await rm(profile, { recursive: true, force: true });
-  const context = await chromium.launchPersistentContext(profile, { headless: true });
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: true,
+    ignoreHTTPSErrors: true,
+    channel: browserChannel,
+    baseURL,
+  });
   const page = context.pages()[0] ?? (await context.newPage());
   return { context, page };
 }
@@ -75,12 +80,18 @@ test.describe("credentials and keep-login in a real browser (task 5.2)", () => {
       2,
     );
     console.log(`page-readable storage:\n${observed}`);
-    await testInfo.attach("page-readable-storage", { body: observed, contentType: "application/json" });
+    await testInfo.attach("page-readable-storage", {
+      body: observed,
+      contentType: "application/json",
+    });
 
     // Assert：Cookie 由浏览器保管且脚本读不到；本地存储里没有任何凭据
     expect(sessionCookie, "AUTH_SESSION cookie must exist in the browser jar").toBeDefined();
-    expect(readable.cookie, "document.cookie must not expose AUTH_SESSION").not.toContain("AUTH_SESSION");
+    expect(readable.cookie, "document.cookie must not expose AUTH_SESSION").not.toContain(
+      "AUTH_SESSION",
+    );
     expect(sessionCookie?.httpOnly).toBe(true);
+    expect(sessionCookie?.secure).toBe(true);
     const secrets = [adminAccount.password, sessionCookie?.value ?? "", adminAccount.email];
     for (const [store, entries] of [
       ["localStorage", readable.localStorage],
@@ -136,7 +147,10 @@ test.describe("credentials and keep-login in a real browser (task 5.2)", () => {
   test("test_keepsOtherContextLoggedIn_when_loggingOutInOneContext", async ({ page, browser }) => {
     // Arrange：同一账号在两个浏览器上下文里都已登录
     await loginAs(page);
-    const otherContext: BrowserContext = await browser.newContext();
+    const otherContext: BrowserContext = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      baseURL,
+    });
     const otherPage = await otherContext.newPage();
     await loginAs(otherPage);
 
@@ -160,7 +174,7 @@ test.describe("credentials and keep-login in a real browser (task 5.2)", () => {
 
     // Assert：回到刚才要访问的那个页面（地址原样），页面显示登录人
     await expect(page).toHaveURL(url(deepLink));
-    await expect(page.getByText("这里是登录后才能访问的业务页面。")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tổng quan" })).toBeVisible();
     await expect(page.getByTestId("current-user-name")).toHaveText(adminAccount.name);
   });
 });

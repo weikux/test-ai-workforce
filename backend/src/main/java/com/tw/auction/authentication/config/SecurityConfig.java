@@ -46,7 +46,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .addFilterBefore(new SessionCookieFilter(sessionService), UsernamePasswordAuthenticationFilter.class)
                 .authorizeRequests()
-                .antMatchers(HttpMethod.POST, AuthController.LOGIN_PATH, AuthController.LOGOUT_PATH).permitAll()
+                .antMatchers(HttpMethod.POST, AuthController.LOGIN_PATH, AuthController.LOGOUT_PATH,
+                        "/api/auth/set-password").permitAll()
                 .antMatchers(HttpMethod.GET, LivenessController.PATH).permitAll()
                 .anyRequest().authenticated()
                 .and()

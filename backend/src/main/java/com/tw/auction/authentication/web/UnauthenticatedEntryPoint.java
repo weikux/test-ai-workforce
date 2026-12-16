@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class UnauthenticatedEntryPoint implements AuthenticationEntryPoint {
 
-    static final String MESSAGE = "请先登录";
+    static final String MESSAGE = "Vui lòng đăng nhập";
 
     private final ObjectMapper objectMapper;
 

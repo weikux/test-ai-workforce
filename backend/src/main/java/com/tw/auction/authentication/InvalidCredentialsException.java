@@ -7,6 +7,6 @@ package com.tw.auction.authentication;
 public class InvalidCredentialsException extends RuntimeException {
 
     public InvalidCredentialsException() {
-        super("邮箱或密码错误");
+        super("Email hoặc mật khẩu không đúng");
     }
 }

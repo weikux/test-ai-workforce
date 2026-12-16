@@ -4,6 +4,9 @@ import com.tw.auction.authentication.InvalidCredentialsException;
 import com.tw.auction.configration.error.ErrorCode;
 import com.tw.auction.configration.error.ErrorResult;
 import lombok.extern.slf4j.Slf4j;
+import com.tw.auction.foundation.BusinessRule;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -30,10 +33,26 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 public class ControllerAdvice {
 
     /** 请求结构有问题（不是 JSON、缺字段、格式不符）时的统一文案：固定值，不回显任何请求内容。 */
-    static final String MALFORMED_REQUEST_MESSAGE = "请求格式不正确";
+    static final String MALFORMED_REQUEST_MESSAGE = "Yêu cầu không hợp lệ";
 
     /** 兜底 500 的响应文案：固定值。异常信息可能带 SQL 片段或内部状态，只进日志不进响应。 */
-    public static final String INTERNAL_ERROR_MESSAGE = "系统繁忙，请稍后再试";
+    public static final String INTERNAL_ERROR_MESSAGE = "Hệ thống đang bận, vui lòng thử lại sau";
+
+    @ExceptionHandler(BusinessRule.class)
+    public ResponseEntity<ErrorResult> invalid(BusinessRule error) {
+        return ResponseEntity.badRequest().body(new ErrorResult(ErrorCode.INVALID_PARAMETER, error.getMessage()));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResult> forbidden(AccessDeniedException error) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResult(ErrorCode.ACCESS_DENIED, error.getMessage()));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResult> unsupported() {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(new ErrorResult(ErrorCode.INVALID_PARAMETER, "Thao tác không được hỗ trợ"));
+    }
 
     @ExceptionHandler(Throwable.class)
     public ResponseEntity<ErrorResult> handleOtherException(Throwable e) {

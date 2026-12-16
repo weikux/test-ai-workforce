@@ -1,0 +1,11 @@
+schema: spec-driven
+created: "2026-12-16"
+skip_specs: false
+x-feature-id: foundation-authentication
+x-card-id: 04156bd2d7ad4b9580496c0f304426d0
+x-change-type: FEATURE
+x-delivery-mode: NORMAL
+x-depends-on: []
+x-conflict-group: foundation-authentication
+x-allowed-paths:
+  - openspec/changes/adopt-signed-session-credential

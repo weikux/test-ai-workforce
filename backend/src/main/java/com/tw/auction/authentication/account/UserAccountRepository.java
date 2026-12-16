@@ -6,6 +6,12 @@ import java.util.Optional;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, String> {
 
+    boolean existsByIdAndEnabledTrue(String id);
+
+    @org.springframework.data.jpa.repository.Lock(javax.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select u from UserAccount u where email = ?1")
+    Optional<UserAccount> lockByEmail(String email);
+
     /** 按规范化后的邮箱（小写、无首尾空白）查找。 */
     Optional<UserAccount> findByEmail(String email);
 

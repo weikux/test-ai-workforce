@@ -51,13 +51,13 @@ public class AuthController {
                                                  @CookieValue(value = SessionCookieFilter.COOKIE_NAME, required = false)
                                                          String existingToken,
                                                  HttpServletRequest servletRequest) {
+        requireSecure(servletRequest);
         LoginResult result = loginService.login(request.getEmail(), request.getPassword(), request.isKeepLogin());
         if (existingToken != null) {
             sessionService.revoke(existingToken);
         }
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, SessionCookies.issue(result.getToken(), request.isKeepLogin(),
-                        servletRequest.isSecure()))
+                .header(HttpHeaders.SET_COOKIE, SessionCookies.issue(result.getToken(), request.isKeepLogin()))
                 .body(AccountResponse.of(result.getAccount()));
     }
 
@@ -73,14 +73,21 @@ public class AuthController {
     /** 登出：有没有会话都 204，并让浏览器丢掉 Cookie；只吊销这一处的会话。 */
     @PostMapping(LOGOUT_PATH)
     public ResponseEntity<Void> logout(@CookieValue(value = SessionCookieFilter.COOKIE_NAME, required = false)
-                                               String token,
-                                       HttpServletRequest servletRequest) {
+                                               String token) {
         if (token != null) {
             sessionService.revoke(token);
         }
         return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, SessionCookies.clear(servletRequest.isSecure()))
+                .header(HttpHeaders.SET_COOKIE, SessionCookies.clear())
                 .build();
+    }
+
+    public static void requireSecure(HttpServletRequest request) {
+        String remote = request.getRemoteAddr();
+        boolean local = "127.0.0.1".equals(remote) || "0:0:0:0:0:0:0:1".equals(remote) || "::1".equals(remote);
+        com.tw.auction.foundation.BusinessRule.require(request.isSecure() ||
+                (local && "https".equalsIgnoreCase(request.getHeader("X-Forwarded-Proto"))),
+                "Vui lòng sử dụng kết nối HTTPS an toàn");
     }
 
     private static ResponseEntity<ErrorResult> unauthenticated() {

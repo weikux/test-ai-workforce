@@ -5,7 +5,8 @@ import lombok.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
+import com.tw.auction.authentication.account.UserAccountRepository;
+import lombok.RequiredArgsConstructor;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -14,22 +15,19 @@ import java.util.Optional;
  * 会话的建立、校验与吊销（design D-7）。所有「现在几点」都从 {@link Clock} 取。
  */
 @Service
+@RequiredArgsConstructor
 public class SessionService {
 
     private final LoginSessionRepository loginSessionRepository;
     private final Clock clock;
-    private final SecureRandom random = new SecureRandom();
-
-    public SessionService(LoginSessionRepository loginSessionRepository, Clock clock) {
-        this.loginSessionRepository = loginSessionRepository;
-        this.clock = clock;
-    }
+    private final SignedSession signedSession;
+    private final UserAccountRepository accounts;
 
     /** 新建会话：库里只存令牌摘要，原文只在返回值里出现一次，由调用方写进 Cookie。 */
     @Transactional
     public IssuedSession start(String accountId, boolean keepLogin) {
         Instant now = clock.instant();
-        String token = SessionTokens.generate(random);
+        String token = signedSession.issue(accountId, SessionExpiryPolicy.expiresAt(now, keepLogin));
         LoginSession session = new LoginSession(SessionTokens.digest(token), accountId, keepLogin, now, now,
                 SessionExpiryPolicy.expiresAt(now, keepLogin));
         return new IssuedSession(token, loginSessionRepository.save(session));
@@ -50,7 +48,8 @@ public class SessionService {
         }
         LoginSession session = found.get();
         Instant now = clock.instant();
-        if (!SessionExpiryPolicy.isValid(now, session)) {
+        if (!SessionExpiryPolicy.isValid(now, session) || !signedSession.valid(token, session.getAccountId())
+                || !accounts.existsByIdAndEnabledTrue(session.getAccountId())) {
             loginSessionRepository.delete(session);
             return Optional.empty();
         }

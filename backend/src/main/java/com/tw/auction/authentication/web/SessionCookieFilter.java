@@ -18,7 +18,7 @@ import java.util.Collections;
 
 /**
  * Cookie 会话过滤器（design D-5）：读 AUTH_SESSION Cookie → 校验会话 → 把 accountId 放进安全上下文。
- * 校验只看会话表，不读 user_account.enabled，所以停用账号不改变已有登录。
+ * 每次出示会话均校验签名及账号当前启用状态。
  */
 public class SessionCookieFilter extends OncePerRequestFilter {
 
@@ -39,6 +39,11 @@ public class SessionCookieFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authenticationOf(session, request)));
         }
         chain.doFilter(request, response);
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return LivenessController.PATH.equals(request.getServletPath());
     }
 
     private Authentication authenticationOf(LoginSession session, HttpServletRequest request) {

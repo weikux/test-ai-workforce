@@ -11,8 +11,8 @@ import { AppRoutes } from "./AppRoutes";
 const LOGIN_URL = "*/api/auth/login";
 const ME_URL = "*/api/auth/me";
 /** 受保护首页（登录后的壳）的标题，用来判断子页面是否渲染 */
-const HOME_HEADING = "test-ai-workforce";
-const EXPIRED_NOTICE = "登录已失效，请重新登录";
+const HOME_HEADING = "Tổng quan";
+const EXPIRED_NOTICE = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
 
 /** 测试夹具：把当前地址渲染出来，供断言跳转结果 */
 function LocationProbe() {
@@ -35,7 +35,11 @@ function renderApp(entry: TestEntry) {
   return render(
     <MemoryRouter
       initialEntries={[
-        { pathname: entry.pathname, search: entry.search ?? "", state: entry.state },
+        {
+          pathname: entry.pathname,
+          search: entry.search ?? "",
+          state: entry.state,
+        },
       ]}
     >
       <AuthProvider>
@@ -54,9 +58,13 @@ function allowLogin() {
 }
 
 function submitCredentials() {
-  fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: knownUser.email } });
-  fireEvent.change(screen.getByLabelText("密码"), { target: { value: knownUser.password } });
-  fireEvent.click(screen.getByRole("button", { name: "登录" }));
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: knownUser.email },
+  });
+  fireEvent.change(screen.getByLabelText("Mật khẩu"), {
+    target: { value: knownUser.password },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 }
 
 describe("App routes with RequireAuth and AuthProvider", () => {
@@ -66,7 +74,10 @@ describe("App routes with RequireAuth and AuthProvider", () => {
 
   it("test_redirectsToLoginAndCallsMeOnce_when_unauthenticatedUserOpensRoot", async () => {
     const meSpy = vi.fn(() =>
-      HttpResponse.json({ error_code: "unauthenticated", message: "请先登录" }, { status: 401 }),
+      HttpResponse.json(
+        { error_code: "unauthenticated", message: "Vui lòng đăng nhập." },
+        { status: 401 },
+      ),
     );
     server.use(http.get(ME_URL, meSpy));
 
@@ -106,7 +117,10 @@ describe("App routes with RequireAuth and AuthProvider", () => {
     // 已登录之后，任意接口返回 401 unauthenticated
     server.use(
       http.get(ME_URL, () =>
-        HttpResponse.json({ error_code: "unauthenticated", message: "请先登录" }, { status: 401 }),
+        HttpResponse.json(
+          { error_code: "unauthenticated", message: "Vui lòng đăng nhập." },
+          { status: 401 },
+        ),
       ),
     );
     await act(async () => {
@@ -123,13 +137,16 @@ describe("App routes with RequireAuth and AuthProvider", () => {
 
     await waitFor(() => expect(currentLocation()).toHaveTextContent("/login"));
     expect(screen.queryByText(EXPIRED_NOTICE)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "登录" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeInTheDocument();
   });
 
   it("test_fallsBackToRoot_when_fromIsExternalUrl", async () => {
     allowLogin();
 
-    renderApp({ pathname: "/login", state: { from: "https://evil.example/phish" } });
+    renderApp({
+      pathname: "/login",
+      state: { from: "https://evil.example/phish" },
+    });
     submitCredentials();
 
     await waitFor(() => expect(currentLocation()).toHaveTextContent("/"));

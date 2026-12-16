@@ -141,13 +141,13 @@ abstract class FunctionalTestBase {
     }
 
     protected Response login(String email, String password, boolean keepLogin) {
-        return given().contentType(ContentType.JSON)
+        return given().header("X-Forwarded-Proto", "https").contentType(ContentType.JSON)
                 .body(new LoginPayload(email, password, keepLogin))
                 .when().post(LOGIN_PATH);
     }
 
     protected Response loginWithSession(String email, String password, boolean keepLogin, String existingToken) {
-        return given().contentType(ContentType.JSON)
+        return given().header("X-Forwarded-Proto", "https").contentType(ContentType.JSON)
                 .cookie(SESSION_COOKIE_NAME, existingToken)
                 .body(new LoginPayload(email, password, keepLogin))
                 .when().post(LOGIN_PATH);

@@ -52,6 +52,10 @@ OVERRIDES=(
   "--spring.cloud.config.enabled=false"
 )
 
+# 临时密钥由本地测试的两个进程共用，不打印、不传到命令行。
+SIGNING_KEY="$(openssl rand -base64 32)"
+export SPRING_APPLICATION_JSON="{\"authentication\":{\"signing-key\":\"$SIGNING_KEY\"}}"
+
 # 2. 造账号：标准输入喂四行，首次退出码 0；输出留在临时目录，密码不回显
 if ! printf '%s\n%s\n%s\n%s\n' "$E2E_ADMIN_NAME" "$E2E_ADMIN_EMAIL" "$E2E_ADMIN_PASSWORD" "$E2E_ADMIN_PASSWORD" \
   | java -Dfile.encoding=UTF-8 -Dloader.path="$H2_JAR" -cp "$JAR" org.springframework.boot.loader.PropertiesLauncher \
