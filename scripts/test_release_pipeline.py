@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_reports import MYSQL, reports
+from check_reports import MYSQL, java_inventory, reports
 from release import can_build, first_receipt, require_previous, verify_archive, verify_source
 
 
@@ -48,6 +48,17 @@ class ReleasePipelineTests(unittest.TestCase):
                "path": ".github/workflows/promote-artifact.yml", "conclusion": "failure"}
         with self.assertRaisesRegex(ValueError, "succeeded"):
             verify_source(run, "package", "a", "b")
+
+    def test_includes_extra_mysql_cases_when_tagged_suite_grows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            suite = root / "functional-test/MySqlFoundationTest.java"
+            suite.parent.mkdir()
+            suite.write_text('@Tag("mysql") class MySqlFoundationTest { @Test void test_new() {} }')
+
+            required = java_inventory(root, "mysqlTest")
+
+            self.assertEqual(required["MySqlFoundationTest"], MYSQL | {"test_new"})
 
     def test_rejects_mysql_when_reports_missing(self):
         _, failures = reports("mysqlTest", [], {"MySqlFoundationTest": MYSQL})

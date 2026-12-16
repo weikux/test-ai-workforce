@@ -24,6 +24,19 @@ def inventory(paths: list[Path], pattern: re.Pattern) -> dict[str, set[str]]:
             for p in paths}
 
 
+def java_inventory(root: Path, task: str) -> dict[str, set[str]]:
+    source = root / ("test" if task == "test" else "functional-test")
+    tests = list(source.rglob("*Test.java"))
+    if task == "test":
+        return inventory(tests, JAVA)
+    mysql = {p for p in tests if re.search(r'@Tag\(\s*"mysql"\s*\)', p.read_text())}
+    if task == "functionalTest":
+        return inventory([p for p in tests if p not in mysql], JAVA)
+    required = inventory(sorted(mysql), JAVA)
+    required.setdefault("MySqlFoundationTest", set()).update(MYSQL)
+    return required
+
+
 def reports(group: str, paths: list[Path], expected: dict[str, set[str]]) -> tuple[list[str], list[str]]:
     errors, ran = [], []
     observed: dict[str, set[str]] = {}
@@ -66,14 +79,9 @@ def check() -> None:
     java = Path("backend/src")
     frontend = Path("frontend")
     groups = []
-    for task, source in (("test", "test"), ("functionalTest", "functional-test"), ("mysqlTest", "mysql-test")):
+    for task in ("test", "functionalTest", "mysqlTest"):
         paths = sorted(Path("backend/build/test-results", task).glob("TEST-*.xml"))
-        required = inventory(list((java / source).rglob("*Test.java")), JAVA)
-        if task == "functionalTest":
-            required.pop("MySqlFoundationTest", None)
-        if task == "mysqlTest":
-            required = {"MySqlFoundationTest": set(MYSQL)}
-        groups.append((task, paths, required))
+        groups.append((task, paths, java_inventory(java, task)))
     groups.extend([
         ("vitest", [frontend / "vitest.xml"], inventory(list((frontend / "src").rglob("*.test.ts*")), BROWSER)),
         ("playwright", [frontend / "e2e.xml"], inventory(list((frontend / "e2e").rglob("*.spec.ts")), BROWSER)),
