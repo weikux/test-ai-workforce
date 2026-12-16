@@ -1,0 +1,72 @@
+name: Release PR checks
+
+on:
+  pull_request:
+    branches: ['release/**']
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test merge with MySQL and Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Record test provenance
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "PR head $PR_HEAD · tested merge $GITHUB_SHA · run $GITHUB_RUN_ID / $GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Verify OpenSpec and pipeline guards
+        run: |
+          ./scripts/verify-openspec.sh --require-tasks
+          python3 -m unittest discover -s scripts
+      - name: Run backend unit and functional tests
+        working-directory: backend
+        run: ./gradlew --continue clean test functionalTest bootJar
+      - name: Test MySQL grants and transaction isolation
+        run: python3 scripts/runtime.py test
+      - name: Test and build frontend
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test --reporter=junit --outputFile=vitest.xml
+          pnpm build
+      - name: Run browser scenarios against Spring Boot
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: e2e.xml
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e --reporter=junit
+      - name: Validate test inventory and reports
+        if: always()
+        run: python3 scripts/check_reports.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results.txt
+          if-no-files-found: error
+      - name: Record conclusion
+        if: always()
+        run: echo "Result · ${{ job.status }} · $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
