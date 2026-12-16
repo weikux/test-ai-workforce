@@ -25,7 +25,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   return (
     <p role="status" className="p-6 text-sm text-slate-500">
-      正在确认登录状态…
+      Đang xác thực phiên đăng nhập…
     </p>
   );
 }

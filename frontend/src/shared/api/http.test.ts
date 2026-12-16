@@ -5,7 +5,7 @@ import { http as client, onUnauthenticated } from "./http";
 
 const UNAUTHENTICATED_401 = () =>
   HttpResponse.json(
-    { error_code: "unauthenticated", message: "请先登录" },
+    { error_code: "unauthenticated", message: "Vui lòng đăng nhập." },
     { status: 401 },
   );
 
@@ -33,7 +33,10 @@ describe("http client: unauthenticated notification", () => {
     server.use(
       http.post("*/api/auth/login", () =>
         HttpResponse.json(
-          { error_code: "invalid_credentials", message: "邮箱或密码错误" },
+          {
+            error_code: "invalid_credentials",
+            message: "Email hoặc mật khẩu không đúng.",
+          },
           { status: 401 },
         ),
       ),
@@ -59,9 +62,9 @@ describe("http client: unauthenticated notification", () => {
       ),
     );
 
-    await expect(
-      client.post("/auth/login", { email: "", password: "" }),
-    ).rejects.toMatchObject({ response: { status: 400 } });
+    await expect(client.post("/auth/login", { email: "", password: "" })).rejects.toMatchObject({
+      response: { status: 400 },
+    });
     unsubscribe();
 
     expect(listener).not.toHaveBeenCalled();

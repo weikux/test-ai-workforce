@@ -4,7 +4,8 @@ import { http, HttpResponse } from "msw";
 export const knownUser = {
   id: "u-0001",
   email: "acc@x.com",
-  displayName: "阮文A",
+  displayName: "Nguyễn Văn An",
+  role: "ACCOUNTANT",
   password: "Abcd1234",
 };
 
@@ -15,13 +16,16 @@ export const knownUser = {
 export const authHandlers = [
   http.post("*/api/auth/login", () =>
     HttpResponse.json(
-      { error_code: "invalid_credentials", message: "邮箱或密码错误" },
+      {
+        error_code: "invalid_credentials",
+        message: "Email hoặc mật khẩu không đúng.",
+      },
       { status: 401 },
     ),
   ),
   http.get("*/api/auth/me", () =>
     HttpResponse.json(
-      { error_code: "unauthenticated", message: "请先登录" },
+      { error_code: "unauthenticated", message: "Vui lòng đăng nhập." },
       { status: 401 },
     ),
   ),

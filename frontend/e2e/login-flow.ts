@@ -3,10 +3,10 @@ import { adminAccount, baseURL } from "./environment";
 
 /** 登录页上能找到的元素 */
 export const loginForm = {
-  email: (page: Page) => page.getByLabel("邮箱"),
-  password: (page: Page) => page.getByLabel("密码"),
-  keepLogin: (page: Page) => page.getByLabel("保持登录"),
-  submit: (page: Page) => page.getByRole("button", { name: "登录" }),
+  email: (page: Page) => page.getByLabel("Email"),
+  password: (page: Page) => page.getByLabel("Mật khẩu"),
+  keepLogin: (page: Page) => page.getByLabel("Ghi nhớ đăng nhập"),
+  submit: (page: Page) => page.getByRole("button", { name: "Đăng nhập" }),
 };
 
 /** 首页上当前登录人的姓名 */
@@ -49,6 +49,6 @@ export async function loginAs(page: Page, options: { keepLogin?: boolean } = {})
 
 /** 点击首页的「登出」，等到回到登录页 */
 export async function logout(page: Page) {
-  await page.getByRole("button", { name: "登出" }).click();
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expectLoginPage(page);
 }

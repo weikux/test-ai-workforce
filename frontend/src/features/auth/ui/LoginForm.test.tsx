@@ -10,16 +10,20 @@ import { LoginForm, type LoginFormProps } from "./LoginForm";
 
 const LOGIN_URL = "*/api/auth/login";
 
-function rejectedLogin(message = "邮箱或密码错误") {
+function rejectedLogin(message = "Email hoặc mật khẩu không đúng.") {
   return HttpResponse.json({ error_code: "invalid_credentials", message }, { status: 401 });
 }
 
 function fillForm(values: { email?: string; password?: string }) {
   if (values.email !== undefined) {
-    fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: values.email } });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: values.email },
+    });
   }
   if (values.password !== undefined) {
-    fireEvent.change(screen.getByLabelText("密码"), { target: { value: values.password } });
+    fireEvent.change(screen.getByLabelText("Mật khẩu"), {
+      target: { value: values.password },
+    });
   }
 }
 
@@ -42,10 +46,10 @@ describe("LoginForm", () => {
   it("test_showsRequiredControls_when_rendered", () => {
     renderForm();
 
-    expect(screen.getByLabelText("邮箱")).toBeInTheDocument();
-    expect(screen.getByLabelText("密码")).toHaveAttribute("type", "password");
-    expect(screen.getByRole("checkbox", { name: "保持登录" })).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "登录" })).toBeEnabled();
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Mật khẩu")).toHaveAttribute("type", "password");
+    expect(screen.getByRole("checkbox", { name: "Ghi nhớ đăng nhập" })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeEnabled();
   });
 
   it("test_showsPromptAndSendsNoRequest_when_submittedWithBothFieldsEmpty", () => {
@@ -53,9 +57,9 @@ describe("LoginForm", () => {
     server.use(http.post(LOGIN_URL, loginSpy));
     renderForm();
 
-    fireEvent.click(screen.getByRole("button", { name: "登录" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("请填写邮箱和密码");
+    expect(screen.getByRole("alert")).toHaveTextContent("Vui lòng nhập email và mật khẩu.");
     expect(loginSpy).not.toHaveBeenCalled();
   });
 
@@ -65,9 +69,9 @@ describe("LoginForm", () => {
     renderForm();
     fillForm({ email: knownUser.email });
 
-    fireEvent.click(screen.getByRole("button", { name: "登录" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("请填写密码");
+    expect(screen.getByRole("alert")).toHaveTextContent("Vui lòng nhập mật khẩu.");
     expect(loginSpy).not.toHaveBeenCalled();
   });
 
@@ -76,11 +80,13 @@ describe("LoginForm", () => {
     renderForm();
     fillForm({ email: knownUser.email, password: "Wrong1234" });
 
-    fireEvent.click(screen.getByRole("button", { name: "登录" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("邮箱或密码错误"));
-    expect(screen.getByLabelText("密码")).toHaveValue("");
-    expect(screen.getByLabelText("邮箱")).toHaveValue(knownUser.email);
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Email hoặc mật khẩu không đúng."),
+    );
+    expect(screen.getByLabelText("Mật khẩu")).toHaveValue("");
+    expect(screen.getByLabelText("Email")).toHaveValue(knownUser.email);
   });
 
   it("test_disablesSubmitButton_while_loginInProgress", async () => {
@@ -94,11 +100,11 @@ describe("LoginForm", () => {
     renderForm({ onSuccess });
     fillForm({ email: knownUser.email, password: knownUser.password });
 
-    fireEvent.click(screen.getByRole("button", { name: "登录" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 
-    expect(screen.getByRole("button", { name: "登录" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeDisabled();
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(knownUser));
-    expect(screen.getByRole("button", { name: "登录" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeEnabled();
   });
 
   it("test_callsLoginWithEnteredCredentials_when_submitted", async () => {
@@ -112,9 +118,9 @@ describe("LoginForm", () => {
     const onSuccess = vi.fn<(user: CurrentUser) => void>();
     renderForm({ onSuccess });
     fillForm({ email: knownUser.email, password: knownUser.password });
-    fireEvent.click(screen.getByRole("checkbox", { name: "保持登录" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ghi nhớ đăng nhập" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "登录" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(knownUser));
     expect(receivedBody).toEqual({
@@ -133,6 +139,8 @@ describe("LoginForm", () => {
     expect(
       screen.queryByRole("button", { name: /找回|忘记|重置密码|forgot/i }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText(/找回密码|忘记密码|重置密码|forgot password/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/找回密码|忘记密码|重置密码|forgot password/i),
+    ).not.toBeInTheDocument();
   });
 });

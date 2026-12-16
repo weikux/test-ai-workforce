@@ -50,7 +50,7 @@ describe("HomePage (post-login shell)", () => {
     renderShell();
 
     await waitFor(() => expect(screen.getByText(knownUser.displayName)).toBeInTheDocument());
-    expect(screen.getByRole("button", { name: "登出" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Đăng xuất" })).toBeEnabled();
   });
 
   it("test_callsLogoutAndRedirectsToLogin_when_logoutClicked", async () => {
@@ -58,9 +58,11 @@ describe("HomePage (post-login shell)", () => {
     const logoutSpy = vi.fn(() => new HttpResponse(null, { status: 204 }));
     server.use(http.post(LOGOUT_URL, logoutSpy));
     renderShell();
-    await waitFor(() => expect(screen.getByRole("button", { name: "登出" })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Đăng xuất" })).toBeInTheDocument(),
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "登出" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
 
     await waitFor(() => expect(currentLocation()).toHaveTextContent("/login"));
     expect(logoutSpy).toHaveBeenCalledTimes(1);

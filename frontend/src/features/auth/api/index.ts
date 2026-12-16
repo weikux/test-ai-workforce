@@ -1,3 +1,4 @@
+import type { Role } from "@/entities/account";
 import { http } from "@/shared/api";
 
 /** 当前登录的账号（契约见 design D-6） */
@@ -5,6 +6,7 @@ export interface CurrentUser {
   id: string;
   email: string;
   displayName: string;
+  role: Role;
 }
 
 export interface LoginCredentials {

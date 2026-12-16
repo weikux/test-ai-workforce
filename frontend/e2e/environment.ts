@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -14,14 +15,14 @@ export const backendPort = Number(process.env.SERVER_PORT || 18080);
 /** `vite preview` 的端口；固定值，被占用时 Playwright 直接报错而不是复用别人的服务 */
 export const frontendPort = 14173;
 
-export const baseURL = `http://127.0.0.1:${frontendPort}`;
+export const baseURL = `https://127.0.0.1:${frontendPort}`;
 
 export const scratchDir =
   process.env.E2E_SCRATCH_DIR ?? path.resolve(import.meta.dirname, "..", ".e2e-scratch");
 
 /** 端到端专用的账号：姓名与规格里的示例一致，邮箱在保留域名 example.com 下，密码显然是测试用的 */
 export const adminAccount = {
-  name: "阮文A",
+  name: "Nguyễn Văn An",
   email: "admin@e2e.example.com",
   password: "E2eAdmin2026pw",
 } as const;
@@ -30,3 +31,10 @@ export const adminAccount = {
 export function profileDir(testId: string): string {
   return path.join(scratchDir, "profiles", testId);
 }
+
+// Allow local macOS users to run the suite with an installed Google Chrome.
+export const browserChannel =
+  process.platform === "darwin" &&
+  existsSync("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    ? "chrome"
+    : undefined;
