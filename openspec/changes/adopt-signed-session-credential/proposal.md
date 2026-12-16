@@ -2,7 +2,7 @@
 
 > 卡片 `04156bd2d7ad4b9580496c0f304426d0`「01 基础与身份认证｜FR01–08」｜ 执行 `ccd5847e01ee4511be584830cda4b6f7` ｜ 日期 2026-12-16
 > 需求基线：需求工作台 REQ-1 V1（规格 `1797429775525-z159odv39b`，已批准）｜ 事项 `1017898a-d5e0-4395-9f27-f693812ea30b`（[需求工作台](https://sit.aiworkforce.run/workspaces/44/manage?tab=issues&issue_view=all&issue_id=1017898a-d5e0-4395-9f27-f693812ea30b)）｜ 对应 FR01、FR08 ｜ 仓库 `test-ai-workforce` ｜ 分支 `feat/foundation-authentication`（基于 `release/v0.1.0` 的 `4b5c370`）
-> Change：`adopt-signed-session-credential` ｜ 分类 FEATURE ｜ 交付方式 NORMAL ｜ 本卡 9 个 Change 中的第 1 个。业务摘要和待确认的口径见 [g1-review.md](../add-role-based-access/g1-review.md)。
+> Change：`adopt-signed-session-credential` ｜ 分类 FEATURE ｜ 交付方式 NORMAL ｜ 本卡 9 个 Change 中的第 1 个。业务摘要和 G1 评审记录见 [g1-review.md](../add-role-based-access/g1-review.md)。
 
 ## Why
 
@@ -14,7 +14,7 @@
 
 - 登录成功时签发经签名的 JWT 作为登录凭证；每次登录得到的凭证各不相同。
 - 服务器逐项校验签名、过期时间、签发者、受众；任何一项不成立都按未登录处理，不同原因的回应彼此不区分。
-- 登录状态失效（登出、到期）之后，凭证即使还没到它声明的过期时间也不可用。
+- 登录状态失效（登出、到期，或被密码重置、停用账号提前结束）之后，凭证即使还没到它声明的过期时间也不可用。
 - 通过非加密连接发起的登录被明确拒绝；加密连接在反向代理处终止的部署不受影响。
 - 凭证只经「页面脚本读不到、只在加密连接上发送」的浏览器会话凭据传递，不出现在响应正文、页面地址和浏览器本地存储里。
 - 密码、登录凭证、密码设置凭证和签名密钥不进日志和错误回应；签名密钥在部署时提供，不预置在交付的代码和配置文件里。
@@ -53,7 +53,7 @@
 
 **对其他 Change 的影响**
 
-- 本卡全部业务 Change 都建立在「已登录」之上。`add-account-management` 的密码重置依赖本 Change 的「登录状态失效后凭证不可用」。
+- 本卡全部业务 Change 都建立在「已登录」之上。`add-account-management` 的密码重置和停用账号依赖本 Change 的「登录状态失效后凭证不可用」。
 
 **验收对应**
 

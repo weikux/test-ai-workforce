@@ -2,7 +2,7 @@
 
 > 卡片 `04156bd2d7ad4b9580496c0f304426d0`「01 基础与身份认证｜FR01–08」｜ 执行 `ccd5847e01ee4511be584830cda4b6f7` ｜ 日期 2026-12-16
 > 需求基线：需求工作台 REQ-1 V1（规格 `1797429775525-z159odv39b`，已批准）｜ 事项 `1017898a-d5e0-4395-9f27-f693812ea30b`（[需求工作台](https://sit.aiworkforce.run/workspaces/44/manage?tab=issues&issue_view=all&issue_id=1017898a-d5e0-4395-9f27-f693812ea30b)）｜ 对应 FR02，以及 FR03、FR04、FR06、FR07 中「谁可以操作」｜ 仓库 `test-ai-workforce` ｜ 分支 `feat/foundation-authentication`（基于 `release/v0.1.0` 的 `4b5c370`）
-> Change：`add-role-based-access` ｜ 分类 FEATURE ｜ 交付方式 NORMAL ｜ 本卡 9 个 Change 中的第 2 个。业务摘要和待确认的口径见 [g1-review.md](g1-review.md)。
+> Change：`add-role-based-access` ｜ 分类 FEATURE ｜ 交付方式 NORMAL ｜ 本卡 9 个 Change 中的第 2 个。业务摘要和 G1 评审记录见 [g1-review.md](g1-review.md)。
 
 ## Why
 
@@ -29,7 +29,7 @@
 **Non-Goals**
 
 - 各项操作本身的规则（公司资料、财年、关账、凭证），只在各自的 Change 里定义；本 Change 只定「谁可以」。
-- 权限表里本卡没有对应功能的权限（查看报表、维护基础数据、审批单据、系统配置）：随各自的需求登记，见 [g1-review.md](g1-review.md) 的问题 2。
+- 权限表里本卡没有对应功能的权限（查看报表、维护基础数据、审批单据、系统配置）：随各自的需求登记（本卡 G1 评审的问题 2 已决定：只登记本卡的操作），见 [g1-review.md](g1-review.md)。
 - 账号怎么创建、停用、改角色（`add-account-management`）。
 
 ## Capabilities

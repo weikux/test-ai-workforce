@@ -2,7 +2,7 @@
 
 > 卡片 `04156bd2d7ad4b9580496c0f304426d0`「01 基础与身份认证｜FR01–08」｜ 执行 `ccd5847e01ee4511be584830cda4b6f7` ｜ 日期 2026-12-16
 > 需求基线：需求工作台 REQ-1 V1（规格 `1797429775525-z159odv39b`，已批准）｜ 事项 `1017898a-d5e0-4395-9f27-f693812ea30b`（[需求工作台](https://sit.aiworkforce.run/workspaces/44/manage?tab=issues&issue_view=all&issue_id=1017898a-d5e0-4395-9f27-f693812ea30b)）｜ 对应卡片正文「越南语界面」，以及 FR02、FR03、FR06 中「显示原因」的部分｜ 仓库 `test-ai-workforce` ｜ 分支 `feat/foundation-authentication`（基于 `release/v0.1.0` 的 `4b5c370`）
-> Change：`adopt-vietnamese-interface` ｜ 分类 FEATURE ｜ 交付方式 NORMAL ｜ 本卡 9 个 Change 中的第 8 个，依赖 `adopt-signed-session-credential`、`add-account-management`、`add-company-profile`、`add-fiscal-year-and-periods`、`add-voucher-foundation`、`add-period-close`。业务摘要和待确认的口径见 [g1-review.md](../add-role-based-access/g1-review.md)。
+> Change：`adopt-vietnamese-interface` ｜ 分类 FEATURE ｜ 交付方式 NORMAL ｜ 本卡 9 个 Change 中的第 8 个，依赖 `adopt-signed-session-credential`、`add-account-management`、`add-company-profile`、`add-fiscal-year-and-periods`、`add-voucher-foundation`、`add-period-close`。业务摘要和 G1 评审记录见 [g1-review.md](../add-role-based-access/g1-review.md)。
 
 ## Why
 
