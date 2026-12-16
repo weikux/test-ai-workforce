@@ -9,7 +9,7 @@
 
 | 需求 | 基线已有 | 这次补齐 | 规格 |
 |---|---|---|---|
-| FR01 登录与会话 | 邮箱密码登录、服务端会话、「保持登录」30 天 | 登录凭证换成经签名的 JWT，会话凭据固定带 HttpOnly、Secure；非加密连接拒绝登录；账号管理；重置密码后旧密码、旧会话立即失效 | [signed-session-credential](../adopt-signed-session-credential/specs/signed-session-credential/spec.md) · [account-management](../add-account-management/specs/account-management/spec.md) · [password-reset](../add-account-management/specs/password-reset/spec.md) |
+| FR01 登录与会话 | 邮箱密码登录、服务端会话、「保持登录」（即「记住我」）30 天 | 登录凭证换成经签名的 JWT，会话凭据固定带 HttpOnly、Secure；非加密连接拒绝登录；账号管理；重置密码后旧密码、旧会话立即失效 | [signed-session-credential](../adopt-signed-session-credential/specs/signed-session-credential/spec.md) · [account-management](../add-account-management/specs/account-management/spec.md) · [password-reset](../add-account-management/specs/password-reset/spec.md) |
 | FR02 角色与权限 | 只有「是否系统管理员」开关 | 四种角色、一张权限表，每次访问由服务器校验 | [role-based-access](../add-role-based-access/specs/role-based-access/spec.md) |
 | FR03 公司资料 | 无 | 名称、越南税号、地址、标志、财年起始日；无效数据不能保存 | [company-profile](../add-company-profile/specs/company-profile/spec.md) |
 | FR04 财年、期间与关账 | 无 | 总会计师建财年，一次产生 12 个月度期间（Open/Closed）；总会计师或财务总监确认关账 | [fiscal-year](../add-fiscal-year-and-periods/specs/fiscal-year/spec.md) · [accounting-period](../add-fiscal-year-and-periods/specs/accounting-period/spec.md) · [period-close](../add-period-close/specs/period-close/spec.md) |
