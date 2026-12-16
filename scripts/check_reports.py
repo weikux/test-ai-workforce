@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 MYSQL = {
+    "test_update_is_rejected_when_connected_as_runtime_account",
+    "test_delete_is_rejected_when_connected_as_runtime_account",
     "test_audit_is_append_only_when_using_runtime_account",
     "test_period_writes_are_serialized_when_close_races_with_create",
     "test_only_one_close_succeeds_when_two_users_confirm",
