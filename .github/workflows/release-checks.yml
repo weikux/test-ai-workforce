@@ -70,3 +70,51 @@ jobs:
       - name: Record conclusion
         if: always()
         run: echo "Result · ${{ job.status }} · $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+
+  package:
+    name: Package release artifact
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Record package provenance
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "Candidate commit $GITHUB_SHA · PR ${{ github.event.pull_request.number }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Build candidate backend and frontend
+        run: |
+          (cd backend && ./gradlew clean bootJar)
+          (cd frontend && pnpm install --frozen-lockfile && pnpm build)
+          python3 scripts/release.py pack
+      - name: Validate candidate archive
+        run: |
+          test -s release.tar.gz
+          test "$(tar -tzf release.tar.gz | grep -c '^app.jar$')" = 1
+          test "$(tar -tzf release.tar.gz | grep -c '^web/release.txt$')" = 1
+          test "$(tar -xOzf release.tar.gz web/release.txt)" = "$GITHUB_SHA"
+          digest="$(sha256sum release.tar.gz | cut -d' ' -f1)"
+          echo "Candidate archive SHA-256 $digest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.event.pull_request.number }}-${{ github.sha }}
+          path: release.tar.gz
+          compression-level: 0
+          if-no-files-found: error
