@@ -7,3 +7,15 @@ x-change-type: FEATURE
 x-delivery-mode: NORMAL
 x-depends-on:
   - add-audit-trail
+x-conflict-group: append-only-audit
+x-allowed-paths:
+  - openspec/changes/add-audit-trail-view
+  - backend/src/main/java/com/tw/auction/audit/view
+  - backend/src/test/java/com/tw/auction/audit/view
+  - backend/src/functional-test/java/com/tw/auction/audit/view
+  - backend/src/main/java/com/tw/auction/authentication/config/SecurityConfig.java
+  - frontend/src/features/audit-trail
+  - frontend/src/pages/audit-records
+  - frontend/src/app/AppRoutes.tsx
+  - frontend/src/pages/home
+  - frontend/e2e/audit-records.spec.ts
