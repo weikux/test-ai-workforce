@@ -56,7 +56,7 @@ public class AccountService {
         db.update("INSERT INTO user_account(id,email,display_name,password_hash,enabled,is_system_admin,created_at,role_code)"
                 + " VALUES(?,?,?,?,?,?,?,?)", id, email, input.getDisplayName().strip(), "!", true,
                 input.getRole() == Role.ADMIN, Timestamp.from(clock.instant()), input.getRole().name());
-        audit.record(admin, clock.instant(), CREATE_ACCOUNT, email);
+        audit.record(admin, clock.instant(), CREATE_ACCOUNT, AuditTrail.ObjectType.ACCOUNT, id, email);
         return issue(id);
     }
 
@@ -75,10 +75,10 @@ public class AccountService {
             revoke(id);
         }
         if (role != target.getRole()) {
-            audit.record(admin, clock.instant(), CHANGE_ROLE, target.getEmail());
+            audit.record(admin, clock.instant(), CHANGE_ROLE, AuditTrail.ObjectType.ACCOUNT, id, target.getEmail());
         }
         if (enabled != target.isEnabled()) {
-            audit.record(admin, clock.instant(), enabled ? ENABLE : DISABLE, target.getEmail());
+            audit.record(admin, clock.instant(), enabled ? ENABLE : DISABLE, AuditTrail.ObjectType.ACCOUNT, id, target.getEmail());
         }
     }
 
@@ -87,7 +87,7 @@ public class AccountService {
         UserAccount target = target(id);
         db.update("UPDATE user_account SET password_hash='!' WHERE id=?", id);
         revoke(id);
-        audit.record(admin, clock.instant(), RESET, target.getEmail());
+        audit.record(admin, clock.instant(), RESET, AuditTrail.ObjectType.ACCOUNT, id, target.getEmail());
         return issue(id);
     }
 

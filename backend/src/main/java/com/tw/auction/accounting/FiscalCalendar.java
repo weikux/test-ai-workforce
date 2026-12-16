@@ -62,7 +62,7 @@ public class FiscalCalendar {
         }
         db.update("UPDATE company_profile SET company_name=?, tax_code=?, address=?, logo=?, fiscal_month=? WHERE id=1",
                 profile.getName().strip(), profile.getTaxCode(), profile.getAddress().strip(), profile.getLogo(), month);
-        audit.record(actor, clock.instant(), AuditTrail.Action.COMPANY, profile.getTaxCode());
+        audit.record(actor, clock.instant(), AuditTrail.Action.COMPANY, AuditTrail.ObjectType.COMPANY, "1", profile.getName());
         return company().orElseThrow();
     }
 

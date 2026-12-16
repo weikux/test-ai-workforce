@@ -1,6 +1,10 @@
 package com.tw.auction.authentication;
 
 import io.restassured.response.Response;
+import com.tw.auction.audit.AuditPrivileges;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.liquibase.LiquibaseProperties;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -15,6 +19,42 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("mysql")
 class MySqlFoundationTest extends FoundationFixture {
+    @Autowired LiquibaseProperties migration;
+
+    @Test
+    void test_startup_refused_when_runtime_account_can_modify_audit() {
+        var source = new DriverManagerDataSource(migration.getUrl(), migration.getUser(), migration.getPassword());
+
+        var failure = assertThrows(IllegalStateException.class, new AuditPrivileges(source)::afterSingletonsInstantiated);
+
+        assertTrue(failure.getMessage().contains("Restrict audit.*"));
+    }
+
+    @Test
+    void test_update_is_rejected_when_connected_as_runtime_account() throws SQLException {
+        assertForbidden("UPDATE audit.audit_record SET operator_name='x' WHERE id=?");
+    }
+
+    @Test
+    void test_delete_is_rejected_when_connected_as_runtime_account() throws SQLException {
+        assertForbidden("DELETE FROM audit.audit_record WHERE id=?");
+    }
+
+    private void assertForbidden(String statement) throws SQLException {
+        create().then().statusCode(200);
+        var owner = new org.springframework.jdbc.core.JdbcTemplate(
+                new DriverManagerDataSource(migration.getUrl(), migration.getUser(), migration.getPassword()));
+        var original = owner.queryForMap("SELECT * FROM audit.audit_record ORDER BY id DESC LIMIT 1");
+        try (var connection = jdbcTemplate.getDataSource().getConnection();
+             var sql = connection.prepareStatement(statement)) {
+            sql.setObject(1, original.get("id"));
+            SQLException denied = assertThrows(SQLException.class, sql::executeUpdate);
+            assertEquals(1142, denied.getErrorCode());
+            assertEquals("42000", denied.getSQLState());
+        }
+        assertEquals(original, owner.queryForMap("SELECT * FROM audit.audit_record WHERE id=?", original.get("id")));
+    }
+
     @Test
     void test_audit_is_append_only_when_using_runtime_account() throws SQLException {
         create().then().statusCode(200);

@@ -44,7 +44,7 @@ public class VoucherJournal {
                 + " VALUES(?,?,?,?,'Draft',?,?)", number, request.getDate(), period,
                 request.getDescription(), actor.getId(), Timestamp.from(time));
         saveLines(number, request.getLines());
-        audit.record(actor, time, AuditTrail.Action.CREATE_VOUCHER, number);
+        audit.record(actor, time, AuditTrail.Action.VOUCHER_CREATE, AuditTrail.ObjectType.VOUCHER, number, number);
         return detail(number);
     }
 
@@ -70,7 +70,7 @@ public class VoucherJournal {
                 + " FROM voucher v JOIN voucher_line l ON l.voucher_no=v.voucher_no WHERE v.voucher_no=?", number);
         db.update("UPDATE voucher SET voucher_status='Posted',posted_by=?,posted_at=? WHERE voucher_no=?",
                 actor.getId(), Timestamp.from(time), number);
-        audit.record(actor, time, AuditTrail.Action.POST_VOUCHER, number);
+        audit.record(actor, time, AuditTrail.Action.VOUCHER_POST, AuditTrail.ObjectType.VOUCHER, number, number);
         return detail(number);
     }
 

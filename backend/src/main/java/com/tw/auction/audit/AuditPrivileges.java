@@ -1,6 +1,7 @@
 package com.tw.auction.audit;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 @Component
+@Slf4j
 @RequiredArgsConstructor
 public class AuditPrivileges implements SmartInitializingSingleton {
     private final DataSource source;
@@ -18,12 +20,15 @@ public class AuditPrivileges implements SmartInitializingSingleton {
     public void afterSingletonsInstantiated() {
         try (Connection connection = source.getConnection()) {
             if (!"MySQL".equals(connection.getMetaData().getDatabaseProductName())) {
+                log.info("Skipping MySQL audit verification on {}", connection.getMetaData().getDatabaseProductName());
                 return;
             }
             try (Statement probe = connection.createStatement()) {
                 probe.executeQuery("SELECT id FROM audit.audit_record WHERE 1=0").close();
+                probe.executeUpdate("INSERT INTO audit.audit_record SELECT * FROM audit.audit_record WHERE 1=0");
                 assertDenied(probe, "UPDATE audit.audit_record SET operator_name=operator_name WHERE 1=0");
                 assertDenied(probe, "DELETE FROM audit.audit_record WHERE 1=0");
+                log.info("Verified MySQL audit access for the runtime account");
             }
         } catch (SQLException ex) {
             throw new IllegalStateException("Cannot verify MySQL audit permissions", ex);

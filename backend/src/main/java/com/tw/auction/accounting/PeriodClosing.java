@@ -49,7 +49,7 @@ public class PeriodClosing {
         Instant time = clock.instant().truncatedTo(ChronoUnit.MILLIS);
         db.update("UPDATE accounting_period SET period_status='Closed', closed_by=?, closed_at=?, hash_digest=? WHERE id=?",
                 actor.getId(), Timestamp.from(time), digest(entries), period);
-        audit.record(actor, time, AuditTrail.Action.CLOSE, Integer.toString(period));
+        audit.record(actor, time, AuditTrail.Action.PERIOD_CLOSE, AuditTrail.ObjectType.ACCOUNTING_PERIOD, Integer.toString(period), Integer.toString(period));
         return calendar.read(period, false);
     }
 
