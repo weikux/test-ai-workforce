@@ -59,7 +59,16 @@ task functionalTest(type: Test) {
     outputs.upToDateWhen { false }
     mustRunAfter test
 
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags 'mysql' }
+}
+
+task mysqlTest(type: Test) {
+    group = 'verification'
+    description = 'Run mandatory MySQL concurrency and audit checks against an isolated database.'
+    testClassesDirs = sourceSets.functionalTest.output.classesDirs
+    classpath = sourceSets.functionalTest.runtimeClasspath
+    outputs.upToDateWhen { false }
+    useJUnitPlatform { includeTags 'mysql' }
 }
 
 dependencyManagement {
@@ -71,6 +80,7 @@ dependencyManagement {
 }
 
 dependencies {
+    implementation "com.auth0:java-jwt:4.4.0"
     implementation "org.springframework.cloud:spring-cloud-starter-config"
     implementation "org.springframework.cloud:spring-cloud-starter-netflix-hystrix"
     implementation "org.springframework.cloud:spring-cloud-starter-openfeign"

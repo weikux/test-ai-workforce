@@ -31,3 +31,6 @@ logging:
         type: error
 
 
+
+authentication:
+  signing-key: ${random.value}${random.value}

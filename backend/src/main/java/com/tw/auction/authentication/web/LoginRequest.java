@@ -18,12 +18,12 @@ import javax.validation.constraints.Size;
 @Setter
 public class LoginRequest {
 
-    @NotBlank(message = "邮箱不能为空")
-    @Size(max = EmailNormalizer.MAX_LENGTH, message = "邮箱长度不能超过 254 个字符")
+    @NotBlank(message = "Vui lòng nhập email")
+    @Size(max = EmailNormalizer.MAX_LENGTH, message = "Email tối đa 254 ký tự")
     private String email;
 
-    @NotBlank(message = "密码不能为空")
-    @Size(max = PasswordPolicy.MAX_LENGTH, message = "密码长度不能超过 64 个字符")
+    @NotBlank(message = "Vui lòng nhập mật khẩu")
+    @Size(max = PasswordPolicy.MAX_LENGTH, message = "Mật khẩu tối đa 64 ký tự")
     private String password;
 
     private boolean keepLogin;

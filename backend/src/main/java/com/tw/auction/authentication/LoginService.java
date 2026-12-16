@@ -37,10 +37,14 @@ public class LoginService {
     @Transactional
     public LoginResult login(String email, String password, boolean keepLogin) {
         String normalizedEmail = EmailNormalizer.normalize(email);
-        Optional<UserAccount> account = userAccountRepository.findByEmail(normalizedEmail);
+        Optional<UserAccount> account = userAccountRepository.lockByEmail(normalizedEmail);
         if (!account.isPresent()) {
             passwordEncoder.matches(password, DUMMY_PASSWORD_HASH);
             reject(normalizedEmail, "account_not_found");
+        }
+        if ("!".equals(account.get().getPasswordHash())) {
+            passwordEncoder.matches(password, DUMMY_PASSWORD_HASH);
+            reject(normalizedEmail, "password_not_set");
         }
         if (!passwordEncoder.matches(password, account.get().getPasswordHash())) {
             reject(normalizedEmail, "wrong_password");

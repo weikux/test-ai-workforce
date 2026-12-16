@@ -37,7 +37,7 @@ class ErrorHandlingFunctionalTest extends FunctionalTestBase {
 
     private static final String PASSWORD = "Abc12345";
 
-    private static final String FIXED_500_MESSAGE = "系统繁忙，请稍后再试";
+    private static final String FIXED_500_MESSAGE = "Hệ thống đang bận, vui lòng thử lại sau";
 
     private static final String BOOM_PATH = "/api/test/boom";
 
@@ -100,7 +100,7 @@ class ErrorHandlingFunctionalTest extends FunctionalTestBase {
         assertFalse(response.asString().contains("not json"), "响应不能回显被拒绝的内容");
         assertFalse(response.asString().contains("HttpMessageNotReadableException"), "响应不能带异常类型");
         assertFalse(response.asString().contains("JSON parse error"), "响应不能带异常原文");
-        assertEquals("请求格式不正确", response.jsonPath().getString("message"));
+        assertEquals("Yêu cầu không hợp lệ", response.jsonPath().getString("message"));
     }
 
     @Test
@@ -114,7 +114,7 @@ class ErrorHandlingFunctionalTest extends FunctionalTestBase {
         assertEquals("invalid_parameter", response.jsonPath().getString("error_code"));
         assertFalse(response.asString().contains(tooLongPassword));
         assertFalse(response.asString().contains("Size"), "响应不能带异常原文");
-        assertEquals("密码长度不能超过 64 个字符", response.jsonPath().getString("message"));
+        assertEquals("Mật khẩu tối đa 64 ký tự", response.jsonPath().getString("message"));
     }
 
     @Test

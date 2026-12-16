@@ -11,7 +11,7 @@ import java.time.Instant;
 
 /**
  * 账号（design D-7）。邮箱在构造时经 {@link EmailNormalizer} 规范化，之后不可变；
- * 可变的只有启用状态。
+ * 角色和密码变更经账号管理服务统一处理。
  */
 @Entity
 @Table(name = "user_account")
@@ -37,6 +37,10 @@ public class UserAccount {
     @Column(name = "is_system_admin", nullable = false)
     private boolean systemAdmin;
 
+    @javax.persistence.Enumerated(javax.persistence.EnumType.STRING)
+    @Column(name = "role_code", length = 24, nullable = false)
+    private Role role;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -51,6 +55,7 @@ public class UserAccount {
         this.passwordHash = passwordHash;
         this.enabled = enabled;
         this.systemAdmin = systemAdmin;
+        this.role = systemAdmin ? Role.ADMIN : Role.ACCOUNTANT;
         this.createdAt = createdAt;
     }
 
