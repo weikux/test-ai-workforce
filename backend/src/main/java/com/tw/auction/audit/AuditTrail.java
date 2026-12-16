@@ -39,6 +39,11 @@ public class AuditTrail {
     private final JdbcTemplate db;
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void record(UserAccount operator, Instant time, Action action, String object) {
+        record(operator, time, action, objectType(action), object, object);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void record(UserAccount operator, Instant time, Action action, ObjectType type, String id) {
         record(operator, time, action, type, id, null);
     }
@@ -56,5 +61,13 @@ public class AuditTrail {
                         + "action,object_type,object_id,object_label) VALUES (?,?,?,?,?,?,?,?,?)",
                 operator.getId(), operator.getDisplayName(), Timestamp.from(time), action.name(), id,
                 action.code, type.code, id, label);
+    }
+
+    private static ObjectType objectType(Action action) {
+        if (action == Action.VOUCHER_CREATE || action == Action.VOUCHER_POST) return ObjectType.VOUCHER;
+        if (action == Action.PERIOD_CLOSE) return ObjectType.ACCOUNTING_PERIOD;
+        if (action == Action.TEST_EVENT_CREATE) return ObjectType.TEST_EVENT;
+        if (action == Action.COMPANY) return ObjectType.COMPANY;
+        return ObjectType.ACCOUNT;
     }
 }
